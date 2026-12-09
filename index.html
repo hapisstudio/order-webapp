@@ -311,7 +311,8 @@
 
       header, main, nav, footer, 
       #modalScanner, #modalDetail, #modalKonfirmasiSelesai, 
-      #modalAdminPanel, #modalPreviewStruk, #floatingCartPill, 
+      #modalAdminPanel, #modalPreviewStruk, #modalWaOrder,
+      #modalKonfirmasiAksi, #toastNotif, #floatingCartPill, 
       .hero-grid, [class*="blur-"] {
         display: none !important;
         visibility: hidden !important;
@@ -915,14 +916,19 @@
         </div>
       </div>
 
-      <div class="pt-2 border-t border-line grid grid-cols-2 gap-2">
+      <div class="pt-2 border-t border-line grid grid-cols-3 gap-2">
         <button id="btnCetakModal" onclick="cetakStrukDariModal()"
-                class="py-3 px-3 rounded-xl font-display font-semibold text-xs text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center justify-center gap-1.5 tap-press">
+                class="py-3 px-2 rounded-xl font-display font-semibold text-xs text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-colors flex items-center justify-center gap-1.5 tap-press">
           <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-          <span>Cetak Surat</span>
+          <span>Cetak</span>
+        </button>
+        <button onclick="bukaWaDariModalDetail()"
+                class="py-3 px-2 rounded-xl font-display font-semibold text-xs text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 transition-colors flex items-center justify-center gap-1.5 tap-press">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>WA Admin</span>
         </button>
         <button onclick="tutupDetailModal()"
-                class="py-3 px-3 rounded-xl font-display font-semibold text-xs text-ink bg-white hover:bg-zinc-200 transition-colors tap-press">
+                class="py-3 px-2 rounded-xl font-display font-semibold text-xs text-ink bg-white hover:bg-zinc-200 transition-colors tap-press">
           Tutup
         </button>
       </div>
@@ -959,6 +965,154 @@
           <i data-lucide="check" class="w-3.5 h-3.5"></i>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL WHATSAPP ORDER (FOLLOW UP & LAPORAN) ==================== -->
+  <div id="modalWaOrder" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="liquid-glass rounded-t-3xl sm:rounded-3xl p-5 bg-panel/95 border-t sm:border border-line w-full max-w-md shadow-2xl relative max-h-[90vh] flex flex-col space-y-3.5">
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-1 sm:hidden"></div>
+
+      <div class="flex items-center justify-between pb-2.5 border-b border-line">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-display font-bold text-sm text-white">Chat WhatsApp Admin Gudang</h3>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="waModalResi" class="text-[11px] font-mono text-emerald-400 font-bold">#ORD-000</span>
+              <span id="waModalStatus"></span>
+            </div>
+          </div>
+        </div>
+        <button onclick="tutupModalWaOrder()" class="p-1.5 rounded-lg text-soft hover:text-white tap-press">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto no-scrollbar space-y-3 flex-1 pr-0.5">
+        <p class="text-[11px] text-soft leading-relaxed">
+          Detail rincian barang & nomor resi akan otomatis terisi. Pilih tujuan pesan Anda:
+        </p>
+
+        <!-- Kolom Keterangan Tambahan (Opsional) -->
+        <div class="space-y-1">
+          <label for="inputCatatanWaOrder" class="block text-[10px] font-mono uppercase tracking-wider text-soft">
+            Keterangan / Detail Tambahan (Opsional)
+          </label>
+          <textarea id="inputCatatanWaOrder" rows="2"
+                    placeholder="Contoh: Item no. 2 salah ukuran / Kurang 1 dus / Mohon diprioritaskan..."
+                    class="w-full bg-ink/85 border border-line rounded-xl p-2.5 text-xs text-white placeholder:text-soft/40 outline-none focus:border-emerald-400 transition-all resize-none"></textarea>
+        </div>
+
+        <!-- 4 Pilihan Tujuan Pesan WhatsApp -->
+        <div class="space-y-2 pt-0.5">
+          <button type="button" id="btnWaOptFollowUp" onclick="kirimWaOrder('followup')"
+                  class="w-full p-3 rounded-2xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-left transition-all flex items-center justify-between gap-3 tap-press">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="clock-arrow-up" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-display font-bold text-xs text-white">Follow Up Progres Orderan</span>
+                  <span id="badgeRecFollowUp" class="hidden text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-300">Disarankan</span>
+                </div>
+                <p class="text-[10px] font-mono text-soft mt-0.5">Tanyakan jadwal proses / estimasi pengiriman ke toko</p>
+              </div>
+            </div>
+            <i data-lucide="send" class="w-4 h-4 text-sky-300 shrink-0"></i>
+          </button>
+
+          <button type="button" onclick="kirimWaOrder('belum_terkirim')"
+                  class="w-full p-3 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-left transition-all flex items-center justify-between gap-3 tap-press">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="truck" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="font-display font-bold text-xs text-white block">Lapor Pesanan Belum Terkirim</span>
+                <p class="text-[10px] font-mono text-soft mt-0.5">Beritahu gudang bahwa pesanan belum tiba di toko</p>
+              </div>
+            </div>
+            <i data-lucide="send" class="w-4 h-4 text-amber-300 shrink-0"></i>
+          </button>
+
+          <button type="button" onclick="kirimWaOrder('salah_barang')"
+                  class="w-full p-3 rounded-2xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-left transition-all flex items-center justify-between gap-3 tap-press">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-red-500/20 text-red-300 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="package-x" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <span class="font-display font-bold text-xs text-white block">Lapor Salah Barang / Kurang</span>
+                <p class="text-[10px] font-mono text-soft mt-0.5">Laporkan item yang tidak sesuai atau jumlah kurang</p>
+              </div>
+            </div>
+            <i data-lucide="send" class="w-4 h-4 text-red-300 shrink-0"></i>
+          </button>
+
+          <button type="button" id="btnWaOptSelesai" onclick="kirimWaOrder('selesai')"
+                  class="w-full p-3 rounded-2xl bg-leaf/10 hover:bg-leaf/20 border border-leaf/30 text-left transition-all flex items-center justify-between gap-3 tap-press">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-leaf/20 text-leaf flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-display font-bold text-xs text-white">Info Pesanan Sudah Selesai</span>
+                  <span id="badgeRecSelesai" class="hidden text-[9px] font-mono px-1.5 py-0.5 rounded bg-leaf/25 text-leaf">Disarankan</span>
+                </div>
+                <p class="text-[10px] font-mono text-soft mt-0.5">Kabari gudang barang sudah diterima & selesai</p>
+              </div>
+            </div>
+            <i data-lucide="send" class="w-4 h-4 text-leaf shrink-0"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-line">
+        <button type="button" onclick="tutupModalWaOrder()"
+                class="w-full py-2.5 rounded-xl font-display font-semibold text-xs text-soft bg-white/5 hover:bg-white/10 transition-colors tap-press">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI AKSI KUSTOM ==================== -->
+  <div id="modalKonfirmasiAksi" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="liquid-glass rounded-t-3xl sm:rounded-3xl p-6 bg-panel/95 border-t sm:border border-line w-full max-w-sm shadow-2xl text-center space-y-3.5">
+      <div class="w-12 h-1 bg-white/20 rounded-full mx-auto -mt-2 mb-1 sm:hidden"></div>
+
+      <div id="confirmAksiIconWrap" class="w-11 h-11 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 mx-auto">
+        <i id="confirmAksiIcon" data-lucide="log-out" class="w-5 h-5"></i>
+      </div>
+
+      <div>
+        <h3 id="confirmAksiTitle" class="font-display font-bold text-base text-white">Konfirmasi</h3>
+        <p id="confirmAksiMessage" class="text-xs text-soft mt-1 leading-relaxed">Apakah Anda yakin ingin melanjutkan?</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="tutupModalKonfirmasiAksi()"
+                class="py-3 rounded-xl font-display font-medium text-xs text-soft bg-white/5 hover:bg-white/10 transition-colors tap-press">
+          Batal
+        </button>
+        <button type="button" id="btnConfirmAksiOk"
+                class="py-3 rounded-xl font-display font-semibold text-xs text-white bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-1.5 tap-press">
+          <span id="confirmAksiBtnLabel">Ya, Lanjutkan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastNotif" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden max-w-sm w-[92%] pointer-events-none">
+    <div id="toastNotifBox" class="liquid-glass rounded-2xl px-4 py-3 bg-panel/95 border border-white/15 shadow-2xl flex items-start gap-2.5 text-xs font-mono text-white">
+      <i id="toastNotifIcon" data-lucide="info" class="w-4 h-4 text-pink shrink-0 mt-0.5"></i>
+      <p id="toastNotifText" class="leading-snug flex-1 whitespace-pre-line"></p>
     </div>
   </div>
 
@@ -1668,8 +1822,14 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
     let daftarUsersGlobal = [];
     let targetTokoAdminTerpilih = '__DEFAULT__';
 
+    /* =====================================================================
+       INITIALIZATION & AUTHENTICATION
+       ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      applyViewModeLayout();
       lucide.createIcons();
+
       if (localStorage.getItem('loginToko')) {
         namaTokoAktif = localStorage.getItem('loginToko');
         isAdmin = localStorage.getItem('loginIsAdmin') === 'true';
@@ -1677,6 +1837,16 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         userIzinRitel = localStorage.getItem('loginIzinRitel') === 'true';
         userIzinDiskon = localStorage.getItem('loginIzinDiskon') === 'true';
         bukaAplikasi(namaTokoAktif, isAdmin);
+      }
+
+      const inputJumlahEl = document.getElementById('inputJumlah');
+      if (inputJumlahEl) {
+        inputJumlahEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            tambahKeKeranjang();
+          }
+        });
       }
     });
 
@@ -1763,6 +1933,11 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         if (btnAdminHeader) btnAdminHeader.classList.add('hidden');
       }
 
+      const bottomNav = document.getElementById('bottomNavBar');
+      if (bottomNav && viewMode === 'mobile') {
+        bottomNav.classList.remove('hidden');
+      }
+
       // Ambil Config lokal / server
       try {
         const cachedUsers = localStorage.getItem('duta_abadi_cached_users');
@@ -1780,7 +1955,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
             buildMultiConfig();
             renderPapanInfoGudang();
           }
-        });
+        }).catch(() => {});
       } catch (e) {}
 
       const inputBarang = document.getElementById('inputBarang');
@@ -1853,8 +2028,20 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         }
       }
 
-      const finalCfg = { ...DEFAULT_CONFIG_GUDANG };
-      if (cfg && (cfg.statusOperasional || cfg.jamBuka || cfg.judulPengumuman)) {
+      const defaultEntry = multiConfigGudang['__DEFAULT__'] || DEFAULT_CONFIG_GUDANG;
+      const finalCfg = {
+        statusOperasional: defaultEntry.statusOperasional || DEFAULT_CONFIG_GUDANG.statusOperasional,
+        jamBuka: defaultEntry.jamBuka || DEFAULT_CONFIG_GUDANG.jamBuka,
+        hariLibur: defaultEntry.hariLibur || DEFAULT_CONFIG_GUDANG.hariLibur,
+        cutOffJam: defaultEntry.cutOffJam || DEFAULT_CONFIG_GUDANG.cutOffJam,
+        cutOffDesc: defaultEntry.cutOffDesc || DEFAULT_CONFIG_GUDANG.cutOffDesc,
+        catatanGudang: defaultEntry.catatanGudang || DEFAULT_CONFIG_GUDANG.catatanGudang,
+        nomorWaAdmin: defaultEntry.nomorWaAdmin || DEFAULT_CONFIG_GUDANG.nomorWaAdmin,
+        nomorTelAdmin: defaultEntry.nomorTelAdmin || DEFAULT_CONFIG_GUDANG.nomorTelAdmin,
+        judulPengumuman: defaultEntry.judulPengumuman || ''
+      };
+
+      if (cfg && (cfg.statusOperasional || cfg.jamBuka || cfg.judulPengumuman || cfg.nomorWaAdmin)) {
         if(cfg.statusOperasional) finalCfg.statusOperasional = cfg.statusOperasional;
         if(cfg.judulPengumuman) finalCfg.judulPengumuman = cfg.judulPengumuman;
         if(cfg.jamBuka) finalCfg.jamBuka = cfg.jamBuka;
@@ -1966,13 +2153,93 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       } catch(e) {}
     }
 
-    function konfirmasiLogout() {
-      if (window.confirm("Keluar dari sesi toko " + namaTokoAktif + "?")) {
-        logout();
+    /* =====================================================================
+       CUSTOM CONFIRMATION MODAL & TOAST NOTIFICATION
+       ===================================================================== */
+    let onConfirmAksiCallback = null;
+    let toastTimer = null;
+
+    function showToast(pesan, tipe = 'info', durasi = 3200) {
+      const toast = document.getElementById('toastNotif');
+      const box = document.getElementById('toastNotifBox');
+      const icon = document.getElementById('toastNotifIcon');
+      const text = document.getElementById('toastNotifText');
+      if (!toast || !box || !text) return;
+
+      clearTimeout(toastTimer);
+      text.innerText = pesan;
+
+      if (tipe === 'success') {
+        box.className = 'liquid-glass rounded-2xl px-4 py-3 bg-panel/95 border border-leaf/40 shadow-2xl flex items-start gap-2.5 text-xs font-mono text-emerald-300';
+        if (icon) { icon.setAttribute('data-lucide', 'check-circle-2'); icon.className = 'w-4 h-4 text-leaf shrink-0 mt-0.5'; }
+      } else if (tipe === 'error') {
+        box.className = 'liquid-glass rounded-2xl px-4 py-3 bg-panel/95 border border-red-500/40 shadow-2xl flex items-start gap-2.5 text-xs font-mono text-red-300';
+        if (icon) { icon.setAttribute('data-lucide', 'alert-circle'); icon.className = 'w-4 h-4 text-red-400 shrink-0 mt-0.5'; }
+      } else {
+        box.className = 'liquid-glass rounded-2xl px-4 py-3 bg-panel/95 border border-gold/40 shadow-2xl flex items-start gap-2.5 text-xs font-mono text-amber-200';
+        if (icon) { icon.setAttribute('data-lucide', 'info'); icon.className = 'w-4 h-4 text-gold shrink-0 mt-0.5'; }
       }
+
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, durasi);
+    }
+
+    function bukaModalKonfirmasiAksi({ title, message, confirmLabel = 'Ya, Lanjutkan', icon = 'alert-triangle', variant = 'danger', onConfirm }) {
+      triggerHaptic(25);
+      onConfirmAksiCallback = onConfirm;
+
+      const modal = document.getElementById('modalKonfirmasiAksi');
+      const iconWrap = document.getElementById('confirmAksiIconWrap');
+      const iconEl = document.getElementById('confirmAksiIcon');
+      const btnOk = document.getElementById('btnConfirmAksiOk');
+
+      document.getElementById('confirmAksiTitle').innerText = title;
+      document.getElementById('confirmAksiMessage').innerText = message;
+      document.getElementById('confirmAksiBtnLabel').innerText = confirmLabel;
+
+      if (iconEl) iconEl.setAttribute('data-lucide', icon);
+
+      if (variant === 'warning') {
+        iconWrap.className = 'w-11 h-11 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center text-gold mx-auto';
+        btnOk.className = 'py-3 rounded-xl font-display font-semibold text-xs text-ink bg-gold hover:bg-amber-400 transition-colors flex items-center justify-center gap-1.5 tap-press';
+      } else {
+        iconWrap.className = 'w-11 h-11 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 mx-auto';
+        btnOk.className = 'py-3 rounded-xl font-display font-semibold text-xs text-white bg-red-500 hover:bg-red-600 transition-colors flex items-center justify-center gap-1.5 tap-press';
+      }
+
+      btnOk.onclick = () => {
+        const cb = onConfirmAksiCallback;
+        tutupModalKonfirmasiAksi();
+        if (typeof cb === 'function') cb();
+      };
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function tutupModalKonfirmasiAksi() {
+      const modal = document.getElementById('modalKonfirmasiAksi');
+      if (modal) modal.classList.add('hidden');
+      onConfirmAksiCallback = null;
+    }
+
+    function konfirmasiLogout() {
+      bukaModalKonfirmasiAksi({
+        title: 'Keluar dari Akun?',
+        message: `Sesi toko "${namaTokoAktif || 'Aktif'}" akan ditutup dan Anda perlu login kembali untuk memesan.`,
+        confirmLabel: 'Ya, Keluar',
+        icon: 'log-out',
+        variant: 'danger',
+        onConfirm: () => logout()
+      });
     }
 
     function logout() {
+      triggerHaptic(40);
       localStorage.removeItem('loginToko');
       localStorage.removeItem('loginIsAdmin');
       localStorage.removeItem('loginIzinGrosir');
@@ -1987,6 +2254,8 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       userIzinDiskon = false;
       keranjang = [];
       selectedItemObj = null;
+      dataRiwayatGlobal = [];
+
       document.getElementById('loginUsername').value = "";
       document.getElementById('loginPassword').value = "";
       document.getElementById('headerStoreBadge').classList.add('hidden');
@@ -1997,9 +2266,19 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       const btnAdminHeader = document.getElementById('btnAdminPanel');
       if (btnAdminHeader) btnAdminHeader.classList.add('hidden');
 
+      const floatingCart = document.getElementById('floatingCartPill');
+      if (floatingCart) floatingCart.classList.add('hidden');
+
+      const bottomNav = document.getElementById('bottomNavBar');
+      if (bottomNav) bottomNav.classList.add('hidden');
+
+      const desktopTabs = document.getElementById('desktopTabBar');
+      if (desktopTabs) desktopTabs.classList.add('hidden');
+
       document.getElementById('pageMainApp').classList.add('hidden');
       document.getElementById('pageLogin').classList.remove('hidden');
       renderKeranjang();
+      showToast('Berhasil keluar dari akun toko.', 'info', 2500);
     }
 
     function bukaModalAdmin() {
@@ -2079,7 +2358,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       const typeLabel = document.getElementById('labelTokoConfigType');
 
       const activeCfg = isDefault ? 
-        DEFAULT_CONFIG_GUDANG : 
+        (multiConfigGudang['__DEFAULT__'] || DEFAULT_CONFIG_GUDANG) : 
         getConfigUntukToko(target);
 
       document.getElementById('cfgStatusOperasional').value = activeCfg.statusOperasional || 'normal';
@@ -2181,25 +2460,35 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
 
     async function hapusConfigKhususToko() {
       if (targetTokoAdminTerpilih === '__DEFAULT__') return;
-      if (!confirm(`Hapus konfigurasi khusus untuk "${targetTokoAdminTerpilih}" dan kembalikan ke default?`)) return;
+      const targetHapus = targetTokoAdminTerpilih;
 
-      triggerHaptic(30);
-      delete multiConfigGudang[targetTokoAdminTerpilih];
-      
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'deleteConfig', targetToko: targetTokoAdminTerpilih }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-      } catch (e) {}
+      bukaModalKonfirmasiAksi({
+        title: 'Reset ke Aturan Default?',
+        message: `Hapus konfigurasi khusus untuk "${targetHapus}" dan kembalikan ke pengaturan global?`,
+        confirmLabel: 'Ya, Reset',
+        icon: 'rotate-ccw',
+        variant: 'warning',
+        onConfirm: async () => {
+          triggerHaptic(30);
+          delete multiConfigGudang[targetHapus];
+          
+          try {
+            await fetch(API_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'deleteConfig', targetToko: targetHapus }),
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            });
+          } catch (e) {}
 
-      fetch(`${API_URL}?action=getUsers`).then(r => r.json()).then(res => {
-        if (res.success) {
-          daftarUsersGlobal = res.data;
-          localStorage.setItem('duta_abadi_cached_users', JSON.stringify(daftarUsersGlobal));
-          populasiTargetTokoDropdown();
-          renderPapanInfoGudang();
+          fetch(`${API_URL}?action=getUsers`).then(r => r.json()).then(res => {
+            if (res.success) {
+              daftarUsersGlobal = res.data;
+              localStorage.setItem('duta_abadi_cached_users', JSON.stringify(daftarUsersGlobal));
+              populasiTargetTokoDropdown();
+              renderPapanInfoGudang();
+            }
+          });
+          showToast(`Aturan khusus "${targetHapus}" dikembalikan ke default.`, 'success');
         }
       });
     }
@@ -2348,7 +2637,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       const alertBox = document.getElementById('alertAdminPanel');
 
       if (!username || !password || !namaToko) {
-        alert("Semua field user wajib diisi!");
+        showToast("Semua field user wajib diisi!", 'error');
         return;
       }
 
@@ -2359,7 +2648,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       if (mode === 'create') {
         const exists = daftarUsersGlobal.some(u => u.username.toLowerCase() === username.toLowerCase());
         if (exists) {
-          alert(`Username "${username}" sudah digunakan! Gunakan username lain.`);
+          showToast(`Username "${username}" sudah digunakan! Gunakan username lain.`, 'error');
           return;
         }
         daftarUsersGlobal.unshift(userObj);
@@ -2410,27 +2699,35 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
     }
 
     async function hapusUserAdmin(username) {
-      if (!confirm(`Hapus akun toko "${username}" dari Spreadsheet?`)) return;
-      triggerHaptic(40);
+      bukaModalKonfirmasiAksi({
+        title: 'Hapus Akun Toko?',
+        message: `Akun "${username}" akan dihapus permanen dari Spreadsheet.`,
+        confirmLabel: 'Hapus Akun',
+        icon: 'trash-2',
+        variant: 'danger',
+        onConfirm: async () => {
+          triggerHaptic(40);
 
-      daftarUsersGlobal = daftarUsersGlobal.filter(u => u.username !== username);
-      localStorage.setItem('duta_abadi_cached_users', JSON.stringify(daftarUsersGlobal));
-      renderDaftarUserAdmin();
-      populasiTargetTokoDropdown();
+          daftarUsersGlobal = daftarUsersGlobal.filter(u => u.username !== username);
+          localStorage.setItem('duta_abadi_cached_users', JSON.stringify(daftarUsersGlobal));
+          renderDaftarUserAdmin();
+          populasiTargetTokoDropdown();
 
-      try {
-        await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'deleteUser', username: username }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-      } catch (err) { }
+          try {
+            await fetch(API_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'deleteUser', username: username }),
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+            });
+          } catch (err) { }
+          showToast(`Akun "${username}" berhasil dihapus.`, 'success');
+        }
+      });
     }
 
     function salinKodeAppsScript() {
       triggerHaptic(25);
       const code = document.getElementById('codeAppsScriptBlock').innerText;
-      
       const decodedCode = code.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
       
       const temp = document.createElement('textarea');
@@ -2680,30 +2977,8 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
     })();
 
     /* =====================================================================
-       INITIALIZATION & TAB SWITCHER
+       TAB SWITCHER & FLOATING CART
        ===================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      initTheme();
-      initConfigGudang();
-      applyViewModeLayout();
-      lucide.createIcons();
-      const sessionToko = localStorage.getItem('loginToko');
-      const sessionIsAdmin = localStorage.getItem('loginIsAdmin') === 'true';
-
-      if (sessionToko) {
-        namaTokoAktif = sessionToko;
-        isAdmin = sessionIsAdmin;
-        bukaAplikasi(namaTokoAktif, isAdmin);
-      }
-
-      document.getElementById('inputJumlah').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          tambahKeKeranjang();
-        }
-      });
-    });
-
     function switchTab(tab) {
       activeTab = tab;
       triggerHaptic(15);
@@ -2779,124 +3054,6 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
     }
 
     /* =====================================================================
-       AUTHENTICATION
-       ===================================================================== */
-    async function prosesLogin() {
-      const user = document.getElementById('loginUsername').value.trim();
-      const pass = document.getElementById('loginPassword').value.trim();
-      const btn = document.getElementById('btnLogin');
-      const alertBox = document.getElementById('alertBoxLogin');
-
-      if (!user || !pass) {
-        alertBox.className = 'text-xs font-mono p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 block';
-        alertBox.innerText = 'Username dan Password wajib diisi!';
-        alertBox.classList.remove('hidden');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = `<span class="inline-block animate-spin mr-2">◌</span> Memverifikasi...`;
-
-      try {
-        const response = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'login', username: user, password: pass }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-        const res = await response.json();
-
-        btn.disabled = false;
-        btn.innerHTML = `<span>Masuk Sekarang</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
-        lucide.createIcons();
-
-        if (res.success) {
-          alertBox.classList.add('hidden');
-          namaTokoAktif = res.namaToko || user;
-
-          isAdmin = res.isAdmin === true || user.toLowerCase() === 'admin';
-          userIzinGrosir = !!res.izinGrosir;
-          userIzinRitel = !!res.izinRitel;
-          userIzinDiskon = !!res.izinDiskon;
-
-          localStorage.setItem('loginToko', namaTokoAktif);
-          localStorage.setItem('loginIsAdmin', isAdmin ? 'true' : 'false');
-          localStorage.setItem('loginIzinGrosir', userIzinGrosir ? 'true' : 'false');
-          localStorage.setItem('loginIzinRitel', userIzinRitel ? 'true' : 'false');
-          localStorage.setItem('loginIzinDiskon', userIzinDiskon ? 'true' : 'false');
-
-          triggerHaptic(50);
-          bukaAplikasi(namaTokoAktif, isAdmin);
-        } else {
-          alertBox.className = 'text-xs font-mono p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 block';
-          alertBox.innerText = res.message || 'Login gagal. Periksa username dan password.';
-          alertBox.classList.remove('hidden');
-        }
-      } catch (err) {
-        btn.disabled = false;
-        btn.innerHTML = `<span>Masuk Sekarang</span><i data-lucide="arrow-right" class="w-4 h-4"></i>`;
-        lucide.createIcons();
-        alertBox.className = 'text-xs font-mono p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 block';
-        alertBox.innerText = 'Gagal terhubung ke endpoint Apps Script.';
-        alertBox.classList.remove('hidden');
-      }
-    }
-
-    async function bukaAplikasi(namaToko, userIsAdmin = false) {
-      isAdmin = userIsAdmin;
-      document.getElementById('pageLogin').classList.add('hidden');
-      document.getElementById('pageMainApp').classList.remove('hidden');
-      document.getElementById('labelNamaToko').innerText = namaToko;
-
-      const badgeHeader = document.getElementById('headerStoreBadge');
-      badgeHeader.classList.remove('hidden');
-      badgeHeader.classList.add('inline-flex');
-      document.getElementById('headerStoreName').innerText = namaToko;
-      document.getElementById('btnLogoutTop').classList.remove('hidden');
-      document.getElementById('btnLogoutTop').classList.add('inline-flex');
-
-      const btnAdminHeader = document.getElementById('btnAdminPanel');
-      if (isAdmin) {
-        if (btnAdminHeader) {
-          btnAdminHeader.classList.remove('hidden');
-          btnAdminHeader.classList.add('inline-flex');
-        }
-      } else {
-        if (btnAdminHeader) btnAdminHeader.classList.add('hidden');
-      }
-
-      const inputBarang = document.getElementById('inputBarang');
-      inputBarang.disabled = true;
-      inputBarang.placeholder = "Mengambil data inventori... ⏳";
-
-      try {
-        const response = await fetch(`${API_URL}?action=getBarang`);
-        const res = await response.json();
-        if (res.success) {
-          daftarBarangGlobal = res.data;
-          inputBarang.disabled = false;
-          inputBarang.placeholder = "Cari nama barang atau ID... 🔍";
-        } else {
-          inputBarang.placeholder = "Gagal memuat barang: " + (res.message || '');
-        }
-      } catch (err) {
-        console.error(err);
-        inputBarang.placeholder = "Gagal memuat katalog barang.";
-      }
-
-      try {
-        const savedCart = localStorage.getItem('keranjang_tersimpan');
-        if (savedCart) {
-          keranjang = JSON.parse(savedCart);
-          renderKeranjang();
-        }
-      } catch (e) {}
-
-      fetchRiwayatBackground();
-      lucide.createIcons();
-      switchTab('order');
-    }
-
-    /* =====================================================================
        SEARCH & AUTOCOMPLETE
        ===================================================================== */
     const inputBarang = document.getElementById('inputBarang');
@@ -2960,7 +3117,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
 
     function pilihProduk(item) {
       if (item.stok <= 0) {
-        alert('Stok barang sedang kosong di gudang!');
+        showToast('Stok barang sedang kosong di gudang!', 'error');
         inputBarang.focus();
         return;
       }
@@ -3062,8 +3219,8 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       triggerHaptic(30);
       const activeCfg = getConfigUntukToko(namaTokoAktif);
       const namaToko = namaTokoAktif || 'Toko Pelanggan';
-      const waNumber = activeCfg.nomorWaAdmin || NOMOR_ADMIN_GUDANG;
-      const telNumber = activeCfg.nomorTelAdmin || waNumber;
+      const waNumber = String(activeCfg.nomorWaAdmin || NOMOR_ADMIN_GUDANG).replace(/[^0-9]/g, '');
+      const telNumber = String(activeCfg.nomorTelAdmin || waNumber).replace(/[^0-9]/g, '');
 
       if (tipe === 'tel') {
         window.location.href = `tel:+${telNumber}`;
@@ -3084,8 +3241,8 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       const qtyInput = document.getElementById('inputJumlah');
       const qty = parseInt(qtyInput.value, 10);
 
-      if (!val) { alert("Pilih barang terlebih dahulu!"); inputBarang.focus(); return; }
-      if (!qty || qty <= 0) { alert("Kuantitas tidak valid!"); qtyInput.focus(); return; }
+      if (!val) { showToast("Pilih barang terlebih dahulu!", 'error'); inputBarang.focus(); return; }
+      if (!qty || qty <= 0) { showToast("Kuantitas tidak valid!", 'error'); qtyInput.focus(); return; }
 
       let itemAsli = selectedItemObj;
       if (!itemAsli) {
@@ -3097,11 +3254,11 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       }
 
       if (!itemAsli) {
-        alert("Barang tidak terdaftar di database! Pilih dari hasil pencarian.");
+        showToast("Barang tidak terdaftar di database! Pilih dari hasil pencarian.", 'error');
         return;
       }
       if (itemAsli.stok <= 0) {
-        alert("Stok barang habis di gudang!");
+        showToast("Stok barang habis di gudang!", 'error');
         return;
       }
 
@@ -3110,7 +3267,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       if (existingIndex !== -1) totalQty += keranjang[existingIndex].jumlah;
 
       if (totalQty > itemAsli.stok) {
-        alert(`Kuantitas total (${totalQty}) melebihi stok yang tersedia (${itemAsli.stok})!`);
+        showToast(`Kuantitas total (${totalQty}) melebihi stok yang tersedia (${itemAsli.stok})!`, 'error');
         return;
       }
 
@@ -3141,7 +3298,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         return;
       }
       if (newQty > target.stokTersedia) {
-        alert(`Maksimal stok tersedia: ${target.stokTersedia}`);
+        showToast(`Maksimal stok tersedia: ${target.stokTersedia} pcs`, 'error');
         return;
       }
       target.jumlah = newQty;
@@ -3156,11 +3313,19 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
 
     function kosongkanKeranjang() {
       if (keranjang.length === 0) return;
-      if (window.confirm("Kosongkan semua item di keranjang?")) {
-        triggerHaptic(50);
-        keranjang = [];
-        renderKeranjang();
-      }
+      bukaModalKonfirmasiAksi({
+        title: 'Kosongkan Keranjang?',
+        message: 'Semua item yang sudah dipilih di keranjang akan dihapus.',
+        confirmLabel: 'Hapus Semua',
+        icon: 'trash-2',
+        variant: 'danger',
+        onConfirm: () => {
+          triggerHaptic(50);
+          keranjang = [];
+          renderKeranjang();
+          showToast('Keranjang belanja dikosongkan.', 'info');
+        }
+      });
     }
 
     function renderKeranjang() {
@@ -3239,7 +3404,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       const catatan = document.getElementById('catatan').value.trim();
 
       if (keranjang.length === 0) {
-        alert("Keranjang masih kosong. Tambahkan minimal 1 item!");
+        showToast("Keranjang masih kosong. Tambahkan minimal 1 item!", 'error');
         switchTab('order');
         return;
       }
@@ -3277,16 +3442,16 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
           keranjang = [];
           renderKeranjang();
 
-          alert(`Pesanan Berhasil Dicatat!\nNo. Resi: ${res.idPesanan}`);
+          showToast(`Pesanan Berhasil Dicatat!\nNo. Resi: ${res.idPesanan}`, 'success', 4500);
           switchTab('history');
         } else {
-          alert(`Gagal mengirim pesanan: ${res.message || 'Kesalahan server'}`);
+          showToast(`Gagal mengirim pesanan: ${res.message || 'Kesalahan server'}`, 'error');
         }
       } catch (err) {
         btn.disabled = false;
         btn.innerHTML = `<span>Kirim Pesanan Sekarang</span><i data-lucide="send" class="w-4 h-4"></i>`;
         lucide.createIcons();
-        alert('Koneksi ke server gagal. Periksa sinyal internet ponsel Anda.');
+        showToast('Koneksi ke server gagal. Periksa sinyal internet ponsel Anda.', 'error');
       }
     }
 
@@ -3384,7 +3549,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         if (st.includes('kirim')) {
           btnConfirmHtml = `
             <button onclick="bukaModalKonfirmasi('${escapeHtml(item.idPesanan)}')"
-                    class="py-1.5 px-3 rounded-xl text-[11px] font-mono font-semibold bg-leaf text-ink transition-colors flex items-center gap-1 tap-press">
+                    class="py-1.5 px-3 rounded-xl text-[11px] font-mono font-semibold bg-leaf text-ink transition-colors flex items-center gap-1 tap-press shrink-0">
               <i data-lucide="check" class="w-3 h-3"></i>
               <span>Konfirmasi Terima</span>
             </button>
@@ -3408,8 +3573,8 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
             <span><strong>${item.totalItem}</strong> Jenis (<strong>${item.totalQty}</strong> pcs)</span>
           </div>
 
-          <div class="flex items-center justify-between pt-2 border-t border-line/60 gap-2">
-            <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center justify-between pt-2 border-t border-line/60 gap-2">
+            <div class="flex items-center gap-2.5">
               <button onclick="bukaDetailPesanan('${escapeHtml(item.idPesanan)}')"
                       class="text-xs font-mono text-soft hover:text-white flex items-center gap-1 tap-press">
                 <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
@@ -3420,6 +3585,12 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
                 <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                 <span>Struk</span>
               </button>
+              <button onclick="bukaModalWaOrder('${escapeHtml(item.idPesanan)}')"
+                      title="Follow Up / Lapor Order via WhatsApp"
+                      class="text-xs font-mono text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 px-2 py-1 rounded-lg flex items-center gap-1 tap-press transition-colors">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                <span>WA Admin</span>
+              </button>
             </div>
             ${btnConfirmHtml}
           </div>
@@ -3428,6 +3599,110 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         container.appendChild(card);
       });
       lucide.createIcons();
+    }
+
+    /* =====================================================================
+       WHATSAPP ORDER FOLLOW-UP & REPORT MODAL
+       ===================================================================== */
+    let pesananAktifWa = null;
+
+    function bukaModalWaOrder(id) {
+      triggerHaptic(25);
+      const pesanan = dataRiwayatGlobal.find(p => p.idPesanan === id);
+      if (!pesanan) return;
+      pesananAktifWa = pesanan;
+
+      document.getElementById('waModalResi').innerText = pesanan.idPesanan;
+      document.getElementById('waModalStatus').innerHTML = getBadgeStatus(pesanan.status || 'Pending');
+      document.getElementById('inputCatatanWaOrder').value = '';
+
+      const st = String(pesanan.status || 'Pending').toLowerCase();
+      const badgeRecFollowUp = document.getElementById('badgeRecFollowUp');
+      const badgeRecSelesai = document.getElementById('badgeRecSelesai');
+
+      if (badgeRecFollowUp) badgeRecFollowUp.classList.add('hidden');
+      if (badgeRecSelesai) badgeRecSelesai.classList.add('hidden');
+
+      if (st.includes('pending') || st.includes('proses')) {
+        if (badgeRecFollowUp) badgeRecFollowUp.classList.remove('hidden');
+      } else if (st.includes('kirim') || st.includes('selesai')) {
+        if (badgeRecSelesai) badgeRecSelesai.classList.remove('hidden');
+      }
+
+      document.getElementById('modalWaOrder').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function tutupModalWaOrder() {
+      document.getElementById('modalWaOrder').classList.add('hidden');
+      pesananAktifWa = null;
+    }
+
+    function bukaWaDariModalDetail() {
+      if (!pesananTerpilihModal) return;
+      const targetId = pesananTerpilihModal.idPesanan;
+      tutupDetailModal();
+      bukaModalWaOrder(targetId);
+    }
+
+    function kirimWaOrder(tipe) {
+      if (!pesananAktifWa) return;
+      triggerHaptic(35);
+
+      const pesanan = pesananAktifWa;
+      const activeCfg = getConfigUntukToko(namaTokoAktif);
+      const waNumber = String(activeCfg.nomorWaAdmin || NOMOR_ADMIN_GUDANG).replace(/[^0-9]/g, '');
+      const namaToko = namaTokoAktif || 'Toko Pelanggan';
+      const catatanTambahan = document.getElementById('inputCatatanWaOrder').value.trim();
+
+      let judulKategori = '[FOLLOW UP PROGRES ORDER]';
+      let kalimatPenutup = 'Mohon info perkembangan proses / estimasi pengiriman untuk pesanan di atas. Terima kasih!';
+
+      if (tipe === 'belum_terkirim') {
+        judulKategori = '[LAPORAN PESANAN BELUM TERKIRIM]';
+        kalimatPenutup = 'Kami menginformasikan bahwa pesanan di atas sampai saat ini belum kami terima di toko. Mohon dibantu pengecekan jadwal pengirimannya. Terima kasih!';
+      } else if (tipe === 'salah_barang') {
+        judulKategori = '[LAPORAN SALAH BARANG / KETIDAKSESUAIAN]';
+        kalimatPenutup = 'Terdapat ketidaksesuaian / salah barang pada pengiriman pesanan di atas. Mohon bantuan tindak lanjut dari pihak gudang. Terima kasih!';
+      } else if (tipe === 'selesai') {
+        judulKategori = '[INFO PESANAN SUDAH SELESAI]';
+        kalimatPenutup = 'Kami menginformasikan bahwa barang untuk pesanan di atas sudah kami terima dengan baik di toko dan pesanan telah selesai. Terima kasih!';
+      }
+
+      const items = pesanan.items || [];
+      const daftarItemTeks = items.length > 0
+        ? items.map((it, idx) => `${idx + 1}. ${String(it.namaBarang || '').toUpperCase()} (${it.idBarang}) — *${it.jumlah} pcs*`).join('\n')
+        : '-';
+
+      const totalQty = items.reduce((sum, it) => sum + (parseInt(it.jumlah, 10) || 0), 0);
+
+      let barisCatatanOrder = '';
+      if (pesanan.catatan && pesanan.catatan !== '-') {
+        barisCatatanOrder = `\n*Catatan Order:* ${pesanan.catatan}`;
+      }
+
+      let barisCatatanTambahan = '';
+      if (catatanTambahan) {
+        barisCatatanTambahan = `\n*Keterangan Toko:* ${catatanTambahan}`;
+      }
+
+      const pesan =
+`Halo Admin Gudang Duta Abadi,
+*${judulKategori}*
+
+*Nama Toko:* ${namaToko}
+*No. Resi:* ${pesanan.idPesanan}
+*Tanggal Order:* ${pesanan.tanggal}
+*Status di Aplikasi:* ${pesanan.status || 'Pending'}
+
+*Rincian Pesanan (${items.length} Jenis / ${totalQty} pcs):*
+${daftarItemTeks}${barisCatatanOrder}${barisCatatanTambahan}
+
+${kalimatPenutup}`;
+
+      const urlWA = `https://api.whatsapp.com/send?phone=${waNumber}&text=${encodeURIComponent(pesan)}`;
+      tutupModalWaOrder();
+      window.open(urlWA, '_blank');
     }
 
     /* =====================================================================
@@ -3463,6 +3738,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
       });
 
       document.getElementById('modalDetail').classList.remove('hidden');
+      lucide.createIcons();
     }
 
     function tutupDetailModal() {
@@ -3683,7 +3959,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
         isFlashOn = false;
       }).catch((err) => {
         console.error(err);
-        alert("Gagal mengakses kamera. Izinkan akses kamera pada peramban.");
+        showToast("Gagal mengakses kamera. Izinkan akses kamera pada peramban.", 'error');
         tutupScanner();
       });
     }
@@ -3706,7 +3982,7 @@ function updateStatusSelesai(idPesanan, namaToko, kodeUnik) {
             `<i data-lucide="zap" class="w-4 h-4"></i><span>Nyalakan Lampu Senter</span>`;
           lucide.createIcons();
         } catch (e) {
-          alert("Perangkat tidak mendukung kontrol lampu senter.");
+          showToast("Perangkat tidak mendukung kontrol lampu senter.", 'error');
           isFlashOn = !isFlashOn;
         }
       }
